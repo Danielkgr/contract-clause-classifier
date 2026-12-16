@@ -1,27 +1,16 @@
-<div align="center">
-
 # Contract Clause Classifier
 
-**A zero-shot LLM against a fine-tuned transformer on contract clauses, compared on accuracy, cost, and latency**
+A head-to-head evaluation of two ways to flag clauses for contract review.  A fine-tuned RoBERTa model scores text on a local GPU.  A zero-shot model scores the same CUAD test contracts through an API.  Both predict whether each of 12 clause types occurs anywhere in a contract.
 
-Prototype · Both arms measured · 12 clause types · MIT licence
+[Run the comparison](#running-the-comparison) · [Per-clause metrics](outputs/comparison_metrics.csv) · [Run provenance](outputs/PROVENANCE.md)
+
+On 56 test contracts, zero-shot reached **0.818 macro F1** at **7.1 seconds** and **US$0.060** per contract.  Local RoBERTa reached **0.736 macro F1** at **0.58 seconds** per contract after training.  RoBERTa led on both liability categories.
+
+[![Comparison of the two arms by clause type](outputs/comparison_plot.png)](outputs/comparison_report.md)
+
+One run per arm.  The local latency measures scoring with the model already loaded.  The API estimate comes from recorded token usage at list prices.  The harness is for evaluation and ships without a trained model.
 
 [![CI](https://github.com/Danielkgr/contract-clause-classifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Danielkgr/contract-clause-classifier/actions/workflows/ci.yml)
-
-</div>
-
----
-
-## About
-
-This is an evaluation harness.  A team can find a clause in a contract by prompting a general model or by fine-tuning a small one.  The choice depends on accuracy, cost, latency, and where the contract text is allowed to go.
-
-The harness fine-tunes a RoBERTa classifier and prompts an LLM zero-shot.  It asks both the same question of every test contract in [CUAD](https://huggingface.co/datasets/theatticusproject/cuad): does each clause type appear anywhere in it?  It scores both against CUAD's labels and reports precision, recall, F1, accuracy, cost per document, and latency for each clause type.  The report frames the result as a build-or-buy decision for a team choosing between the two.
-
-> [!IMPORTANT]
-> It is not a deployed classifier.  It does not serve predictions, store contracts, or ship a production model.
-
-It is a working prototype.  Its tests run every stage on stand-in models and a mocked API.  That checks the plumbing and says nothing about accuracy.  I have run both arms once on the CUAD test split: the zero-shot arm against the live API and the fine-tuned arm on a local GPU.
 
 ## Results
 
